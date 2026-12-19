@@ -30,20 +30,58 @@ Read-only investigation. Nothing was changed on the VPS, in n8n or in Supabase.
    entry is `optional: True`. If `SUPABASE_GROWFLOW_URL` or `_KEY` is unset in
    `/root/clawd/tier0/.env`, the script logs one "not configured, skipping" line and never alerts.
 
-## Open question (my judgement)
+## Update, same day: restored, and why the pings did not stop the pause
 
-If the project turns out to be paused, the 3-day keepalive did not prevent the pause. Pings returned
-200 right up to Nov 22. Why Supabase paused it anyway is not known. JobMagnet fails the same way, so the
-cause may be shared (for example an account-level project limit). Not checked.
+**Status.** *(verified, dashboard)* The project exists, in Akshey's free org, region Sydney, size Nano.
+He chose to restore it. At 18:34 IST the dashboard read "Coming up". DNS resolved again within
+20 seconds. The REST API still answered HTTP 521 (database not up yet) at 18:36 IST. Result of the
+restore: see the line at the end of this section.
 
-## Recommendation
+**Supabase's emails** *(verified, Gmail)*, all from ant.wilson@supabase.com:
+- 2026-11-10 01:04 UTC: "going to be paused". Reason given: projects that "have not seen sufficient
+  activity for more than 7 days". Still unread in the inbox.
+- 2026-11-21 13:04 UTC: "going to be paused" (second warning). Now in Trash.
+- 2026-11-22 13:37 UTC: "has been paused". Now in Trash.
 
-Step 1 (Akshey, one minute): open the Supabase dashboard and find project `exkzusmktvaxpfayjycm`.
+**The pings ran, and Supabase paused it anyway.** *(verified, ops_events)* The keepalive got HTTP 200
+on Nov 1, 4, 7, 10, 16, 19 and 22. The Nov 22 ping was 7 hours before the pause. So Supabase did not
+count these pings as enough activity.
 
-- **Paused, and GrowFlow still matters:** restore it from the dashboard. It has been down about
-  25 days, likely inside the 90-day window named in a Supabase docs page title (page not read). Then find out why the pings did not keep it awake.
-- **Paused, and GrowFlow is retired:** comment out `SUPABASE_GROWFLOW_URL` in
-  `/root/clawd/tier0/.env`. Also deactivate the three active GrowFlow n8n workflows.
-- **Not listed (deleted):** same as retired. Restore is not possible.
+**What Supabase says counts** *(verified, https://supabase.com/docs/guides/platform/free-project-pausing)*:
+- A project is paused without "sufficient user database activity over the past week".
+- API calls and dashboard visits count. "A few user requests to the database each day" is usually enough.
+- The page does not define the threshold, and does not mention scheduled pings.
+- It gives a restore window of "up to 1 year". The Nov 10 email says 90 days. The two disagree.
 
-My pick, if he has no plan for GrowFlow: retire it. No commits since Oct 21, and the bot is off.
+**What the keepalive sends** *(verified, `/root/clawd/tier0/supabase-keepalive.py`)*:
+- One run every 3 days (`30 6 */3 * *`), so one request per 72 hours, not daily.
+- First a POST to `/rest/v1/rpc/ping`. GrowFlow has no `ping` function (none in `supabase/migrations`),
+  so this fails.
+- Then `GET /rest/v1/tasks?limit=0` with the anon key. RLS lets anon see no rows, and `limit=0` asks for
+  none. Every ping reads zero rows.
+
+**Root cause (my judgement, two parts, not separable from outside):**
+1. **Cadence.** One request every 3 days is far below "a few requests each day".
+2. **Weight.** A zero-row anonymous read may not count as "user database activity" at all.
+
+**Why this was never caught.** *(verified, sage-bot wiki `d-tier0-python-pattern.md:35`)* The
+keepalive was built to ping Sage and Wealth APIS. Both get real daily traffic from other jobs, so the
+3-day ping never had to keep anything alive. GrowFlow and JobMagnet were added on 2026-10-31. They are
+the only two with no other traffic, and they are the only two that paused. KahaaniBlog and Kahaani
+Studio also have daily n8n jobs (my judgement from the active workflow list, not traced per project).
+
+**The warnings were missed.** Two of the three Supabase emails are in Trash, and the first is unread.
+Whether a Gmail filter or a person trashed them is not checked.
+
+## Recommended fix (Akshey's call: the script and crontab are sage-bot's)
+
+1. **Run it daily:** crontab `30 6 */3 * *` becomes `30 6 * * *`. Cheapest change, matches the docs.
+2. **Make each ping read a real row:** `limit=0` becomes `limit=1` on a table the key can read, or add a
+   small `ping()` SQL function to each idle project so the existing first call succeeds. Unverified
+   whether this matters; it is cheap insurance.
+3. **Alert on the warning email**, not just on the outage: a Gmail filter that keeps
+   "going to be paused" in the inbox. The first warning came 12 days before the pause.
+
+Proof needs time: a fix only shows it works if no warning email arrives over the next 7+ days.
+
+Restore result: *(verified)* the keepalive's own GrowFlow probe returned HTTP 200 at 18:38 IST, run from the VPS.
