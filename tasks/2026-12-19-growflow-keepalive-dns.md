@@ -85,3 +85,14 @@ Whether a Gmail filter or a person trashed them is not checked.
 Proof needs time: a fix only shows it works if no warning email arrives over the next 7+ days.
 
 Restore result: *(verified)* the keepalive's own GrowFlow probe returned HTTP 200 at 18:38 IST, run from the VPS.
+
+## Fix applied (Akshey: "Yes, fix it"), 2026-12-19 18:41 IST
+
+- Root crontab is now `30 6 * * *` (daily 12:00 IST). The JobMagnet session made this exact change
+  11 seconds before mine; both sessions left a crontab backup in `/root/clawd/tier0/`.
+- Probe changed from `?limit=0` to `?limit=1`. Deployed from sage-bot `scripts/tier0/supabase-keepalive.py`
+  (md5 matches the VPS copy). Tests: 13 of 13 pass. Backup:
+  `/root/clawd/tier0/supabase-keepalive.py.bak-pre-daily-20261219T131055Z`.
+- Read-only run of the deployed probe: all six projects returned HTTP 200.
+- Not proven yet: success means no "going to be paused" email over the next 7+ days. If one arrives,
+  the next step is a `ping()` SQL function per idle project. Recorded in sage-bot `DECISIONS.md`.
