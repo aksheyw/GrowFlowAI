@@ -96,3 +96,6 @@ Restore result: *(verified)* the keepalive's own GrowFlow probe returned HTTP 20
 - Read-only run of the deployed probe: all six projects returned HTTP 200.
 - Not proven yet: success means no "going to be paused" email over the next 7+ days. If one arrives,
   the next step is a `ping()` SQL function per idle project. Recorded in sage-bot `DECISIONS.md`.
+- Coordination *(per the JobMagnet session's message, not checked by me)*: it changed only the crontab and
+  added a `public.ping()` function (`select 1`) to the JobMagnet database. GrowFlow has no `ping()`, so its
+  first `rpc/ping` call still fails and the `tasks?limit=1` read carries the activity.
