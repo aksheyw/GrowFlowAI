@@ -99,3 +99,6 @@ Restore result: *(verified)* the keepalive's own GrowFlow probe returned HTTP 20
 - Coordination *(per the JobMagnet session's message, not checked by me)*: it changed only the crontab and
   added a `public.ping()` function (`select 1`) to the JobMagnet database. GrowFlow has no `ping()`, so its
   first `rpc/ping` call still fails and the `tasks?limit=1` read carries the activity.
+- `ping()` added to GrowFlow too (Akshey: "Add it now"), 2026-12-19 ~18:52 IST. Migration
+  `supabase/migrations/20261219000000_keepalive_ping.sql`, applied in the dashboard SQL editor ("Success").
+  *(verified)* From the VPS with the keepalive's anon key, `POST /rest/v1/rpc/ping` returns `200 1`.
