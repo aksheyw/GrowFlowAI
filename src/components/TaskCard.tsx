@@ -2,6 +2,7 @@ import { useNavigate } from 'react-router-dom';
 import { Task } from '../lib/supabase';
 import { Calendar, Clock, Trash2, CalendarCheck, CalendarPlus, Loader2 } from 'lucide-react';
 import { syncTaskToCalendar } from '../lib/api';
+import { DEMO_CALENDAR_TOAST, isDemoMode } from '../demo/demoMode';
 import { useToast } from '../contexts/ToastContext';
 import { useState } from 'react';
 import Select from './ui/Select';
@@ -45,6 +46,10 @@ export default function TaskCard({ task, onStatusChange, onDelete, onMeetingClic
   const handleSync = async (e: React.MouseEvent) => {
     e.stopPropagation();
     if (isSyncing || task.google_event_id) return;
+    if (isDemoMode()) {
+      showToast(DEMO_CALENDAR_TOAST);
+      return;
+    }
 
     setIsSyncing(true);
     try {

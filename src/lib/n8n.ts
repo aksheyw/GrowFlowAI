@@ -1,4 +1,7 @@
 import { supabase } from './supabase';
+import { demoN8nFetch } from '../demo/demoBackend';
+import { isDemoMode } from '../demo/demoMode';
+import { getDemoRuntime } from '../demo/demoRuntime';
 
 export const N8N_BASE_URL = 'https://n8n.srv1134430.hstgr.cloud/webhook';
 
@@ -7,6 +10,11 @@ export const N8N_BASE_URL = 'https://n8n.srv1134430.hstgr.cloud/webhook';
  * n8n verifies the token with Supabase and rejects calls without one.
  */
 export async function n8nFetch(path: string, init: RequestInit = {}): Promise<Response> {
+    // Demo mode never calls the real webhooks. It plays back saved results.
+    if (isDemoMode()) {
+        return demoN8nFetch(getDemoRuntime().store, path, init);
+    }
+
     const { data } = await supabase.auth.getSession();
     const token = data.session?.access_token;
     if (!token) {

@@ -11,3 +11,6 @@
 
 ## [2026-10-21] Move every n8n model to cheap Chinese models
 **Context:** The project goes quiet for a while. | **Decision:** Replace OpenAI models mapped in n8n with cheap Chinese models that do the job and are not near deprecation (his call). | **Consequences:** Pick stable model ids; re-check on return.
+
+## [2026-12-30] Demo mode with sample data, no account
+**Context:** The app sits behind a login page. A visitor from the portfolio has to create an account to see anything, and a new account opens on an empty dashboard. | **Decision:** Add a demo mode (his call, 2026-12-30). `/demo` or the "Try the demo" button swaps the Supabase client for an in-memory stand-in with made-up sample data (`src/demo/`). The demo never calls Supabase, n8n or a model. It plays back saved results for the sample notes, and it says so on screen. The flag lives in sessionStorage, so the demo ends with the tab. | **Alternatives:** A shared demo account (rejected: any stranger could change what the next visitor sees, and could spend model credit). A screen recording (kept as a fallback: no interaction). | **Consequences:** The stand-in covers only the client calls the app makes today. A new kind of query needs a matching line in `src/demo/demoQuery.ts`. The demo keeps working if the database is paused.

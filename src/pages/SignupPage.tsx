@@ -5,6 +5,7 @@ import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../contexts/ToastContext';
 import AuthInput from '../components/AuthInput';
 import AuthButton from '../components/AuthButton';
+import TryDemoButton from '../demo/TryDemoButton';
 
 export default function SignupPage() {
     const [name, setName] = useState('');
@@ -177,6 +178,8 @@ export default function SignupPage() {
                             Create Account
                         </AuthButton>
                     </form>
+
+                    <TryDemoButton />
 
                     <p className="text-center text-[14px] text-[#5A6B54] mt-8">
                         Already have an account?

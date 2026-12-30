@@ -1,13 +1,24 @@
 import { createClient } from '@supabase/supabase-js';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { isDemoMode } from '../demo/demoMode';
+import { getDemoRuntime } from '../demo/demoRuntime';
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+function createRealClient(): SupabaseClient {
+  const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+  const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error('Missing Supabase environment variables');
+  if (!supabaseUrl || !supabaseAnonKey) {
+    throw new Error('Missing Supabase environment variables');
+  }
+
+  return createClient(supabaseUrl, supabaseAnonKey);
 }
 
-export const supabase = createClient(supabaseUrl, supabaseAnonKey);
+// In demo mode the app talks to an in-memory stand-in with sample data.
+// It covers only the calls this app makes, so it is cast to the client type.
+export const supabase: SupabaseClient = isDemoMode()
+  ? (getDemoRuntime().client as unknown as SupabaseClient)
+  : createRealClient();
 
 export type Profile = {
   id: string;

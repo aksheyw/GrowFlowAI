@@ -18,6 +18,8 @@ import {
 } from '../utils/audioCompression';
 import type { CompressionStage } from '../utils/audioCompression';
 import { n8nFetch } from '../lib/n8n';
+import { DEMO_SAMPLE_NOTE, isDemoSampleNote } from '../demo/demoBriefs';
+import { DEMO_MEDIA_MESSAGE, DEMO_SAMPLE_ONLY_MESSAGE, isDemoMode } from '../demo/demoMode';
 
 const EXAMPLE_NOTES = `Team standup meeting - Nov 19  
 Attendees: Alex, Jordan, and myself
@@ -48,7 +50,8 @@ export const useNoteProcessing = () => {
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
     // UI State
-    const [noteText, setNoteText] = useState('');
+    // The demo opens with its sample note already in the editor.
+    const [noteText, setNoteText] = useState(() => (isDemoMode() ? DEMO_SAMPLE_NOTE : ''));
     const [isFocused, setIsFocused] = useState(false);
     const [isProcessing, setIsProcessing] = useState(false);
     const [showSuccess, setShowSuccess] = useState(false);
@@ -272,6 +275,11 @@ export const useNoteProcessing = () => {
     }, [addToast]);
 
     const handleAudioUpload = useCallback(async (input: React.ChangeEvent<HTMLInputElement> | File) => {
+        if (isDemoMode()) {
+            addToast(DEMO_MEDIA_MESSAGE, 'info');
+            return;
+        }
+
         let file: File | undefined;
 
         if (input instanceof File) {
@@ -305,6 +313,11 @@ export const useNoteProcessing = () => {
     }, [processAudioFile, addToast]);
 
     const handleImageUpload = useCallback(async (input: React.ChangeEvent<HTMLInputElement> | File) => {
+        if (isDemoMode()) {
+            addToast(DEMO_MEDIA_MESSAGE, 'info');
+            return;
+        }
+
         let file: File | undefined;
 
         if (input instanceof File) {
@@ -359,6 +372,11 @@ export const useNoteProcessing = () => {
     }, [addToast, setInputMode]);
 
     const startRecording = useCallback(async () => {
+        if (isDemoMode()) {
+            addToast(DEMO_MEDIA_MESSAGE, 'info');
+            return;
+        }
+
         try {
             const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
 
@@ -411,6 +429,12 @@ export const useNoteProcessing = () => {
 
     const handleProcess = useCallback(async () => {
         if (!user || !isValid) return;
+
+        // The demo plays back a saved result, so it only accepts its own sample note.
+        if (isDemoMode() && !isDemoSampleNote(noteText)) {
+            addToast(DEMO_SAMPLE_ONLY_MESSAGE, 'info', 7000);
+            return;
+        }
 
         setIsProcessing(true);
         setCurrentStep(0);
@@ -501,7 +525,7 @@ export const useNoteProcessing = () => {
     };
 
     const loadExample = () => {
-        setNoteText(EXAMPLE_NOTES);
+        setNoteText(isDemoMode() ? DEMO_SAMPLE_NOTE : EXAMPLE_NOTES);
         textareaRef.current?.focus();
         addToast('Example notes loaded! Feel free to edit and try processing.', 'info', 3000);
     };

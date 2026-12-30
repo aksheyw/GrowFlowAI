@@ -28,6 +28,7 @@ import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Badge } from '../components/ui/Badge';
 import { syncTaskToCalendar } from '../lib/api';
+import { DEMO_CALENDAR_TOAST, isDemoMode } from '../demo/demoMode';
 import Select from '../components/ui/Select';
 import DatePicker from '../components/ui/DatePicker';
 
@@ -159,6 +160,11 @@ export default function TaskDetailPage() {
       // Trigger highlight animation
       setHighlightDate(true);
       setTimeout(() => setHighlightDate(false), 2000);
+      return;
+    }
+
+    if (isDemoMode()) {
+      showToast(DEMO_CALENDAR_TOAST);
       return;
     }
 
