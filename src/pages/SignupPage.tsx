@@ -91,8 +91,8 @@ export default function SignupPage() {
                         {[
                             { title: "Smart Tasks", desc: "AI-powered organization" },
                             { title: "Focus Mode", desc: "Stay in the zone" },
-                            { title: "Analytics", desc: "Track your growth" },
-                            { title: "Reminders", desc: "Never miss a beat" }
+                            { title: "Progress", desc: "Watch each task grow" },
+                            { title: "Leadership Brief", desc: "A summary in one click" }
                         ].map((item, i) => (
                             <motion.div
                                 key={i}
