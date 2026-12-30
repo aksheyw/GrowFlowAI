@@ -5,11 +5,13 @@ import NotificationBell from '../NotificationBell';
 import Logo from '../Logo';
 
 import { useAuth } from '../../contexts/AuthContext';
+import DemoBadge from '../../demo/DemoBadge';
+import { DEMO_ENTRY_PATH } from '../../demo/demoMode';
 
 export default function Header() {
     const { user } = useAuth();
     const location = useLocation();
-    const isAuthPage = ['/login', '/signup', '/reset-password'].includes(location.pathname);
+    const isAuthPage = ['/login', '/signup', '/reset-password', DEMO_ENTRY_PATH].includes(location.pathname);
 
     if (isAuthPage) return null;
 
@@ -34,6 +36,8 @@ export default function Header() {
                         </motion.div>
                     </Link>
 
+                    <DemoBadge />
+
                     {/* Right: Notifications & Profile */}
                     {user && (
                         <div className="flex items-center gap-4">
@@ -57,7 +61,8 @@ export default function Header() {
         "
                 style={{ paddingTop: 'max(env(safe-area-inset-top), 48px)' }}
             >
-                <div className={`px-4 h-16 flex items-center justify-center`}>
+                <div className={`relative px-4 h-16 flex items-center justify-center`}>
+                    <DemoBadge compact />
                     {/* Logo only */}
                     <Link to="/dashboard">
                         <Logo size="sm" />

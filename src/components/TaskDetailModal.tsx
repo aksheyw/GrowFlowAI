@@ -4,6 +4,7 @@ import { Task } from '../lib/supabase';
 import { getPriorityColor, getStatusColor } from '../utils/premiumHelpers';
 import { useEffect, useRef, useState } from 'react';
 import { syncTaskToCalendar } from '../lib/api';
+import { DEMO_CALENDAR_TOAST, isDemoMode } from '../demo/demoMode';
 import { useToast } from '../contexts/ToastContext';
 
 import { Trash2 } from 'lucide-react';
@@ -43,6 +44,10 @@ export default function TaskDetailModal({ task, onClose, onUpdate, onDelete }: T
 
     const handleSync = async () => {
         if (task.google_event_id || isSyncing) return;
+        if (isDemoMode()) {
+            showToast(DEMO_CALENDAR_TOAST);
+            return;
+        }
 
         setIsSyncing(true);
         try {

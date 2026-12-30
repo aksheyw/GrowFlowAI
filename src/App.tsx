@@ -18,6 +18,9 @@ import TaskDetailPage from './pages/TaskDetailPage';
 import MeetingNoteDetailPage from './pages/MeetingNoteDetailPage';
 import ProfilePage from './pages/ProfilePage';
 import UpdatesPage from './pages/UpdatesPage';
+import DemoEntry from './demo/DemoEntry';
+import DemoWelcome from './demo/DemoWelcome';
+import { DEMO_ENTRY_PATH } from './demo/demoMode';
 
 
 // Page transition variants
@@ -56,6 +59,7 @@ function AnimatedRoutes() {
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+        <Route path={DEMO_ENTRY_PATH} element={<DemoEntry />} />
         <Route
           path="/dashboard"
           element={
@@ -201,7 +205,7 @@ import StatusBarManager from './components/StatusBarManager';
 
 function AppContent() {
   const location = useLocation();
-  const isAuthPage = ['/login', '/signup', '/reset-password'].includes(location.pathname);
+  const isAuthPage = ['/login', '/signup', '/reset-password', DEMO_ENTRY_PATH].includes(location.pathname);
 
   return (
     <div className="min-h-screen bg-ios-bg-light dark:bg-ios-bg-dark text-ios-label-primary-light dark:text-ios-label-primary-dark transition-colors duration-300 relative">
@@ -225,6 +229,7 @@ function AppContent() {
         <ScrollToTopOnMount />
         <Header />
         <ToastContainer />
+        <DemoWelcome />
         <AnimatedRoutes />
         {!isAuthPage && (
           <>
