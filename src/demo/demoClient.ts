@@ -55,60 +55,70 @@ type ChannelRegistry = {
 };
 
 /**
+ * One live-update channel. Handlers added after it is subscribed are ignored,
+ * so a screen that subscribes twice still gets each change once.
+ * `release` reports whether the caller was the last user of the channel.
+ */
+function createChannel(store: DemoStore, release: (channel: DemoChannel) => boolean): DemoChannel {
+  let handlers: ChangeHandler[] = [];
+  let stop: (() => void) | null = null;
+
+  const deliver = (change: DemoChange): void => {
+    const payload: ChangePayload = {
+      eventType: change.eventType,
+      schema: 'public',
+      table: change.table,
+      new: change.new ?? {},
+      old: change.old ?? {},
+    };
+    handlers
+      .filter((handler) => matchesChange(handler.filter, change))
+      // Live updates arrive after the write returns, as they do from a server.
+      .forEach((handler) => setTimeout(() => handler.callback(payload), 0));
+  };
+
+  const channel: DemoChannel = {
+    on: (_type, filter, callback) => {
+      if (!stop) handlers = [...handlers, { filter, callback }];
+      return channel;
+    },
+    subscribe: () => {
+      stop = stop ?? store.subscribe(deliver);
+      return channel;
+    },
+    unsubscribe: async () => {
+      if (release(channel)) {
+        stop?.();
+        stop = null;
+      }
+      return 'ok';
+    },
+  };
+  return channel;
+}
+
+/**
  * Channels are shared by name, as in the real client: asking for a name that
- * is already open returns the same channel. Handlers added after a channel is
- * subscribed are ignored, so a screen that subscribes twice still gets each
- * change once. A shared channel closes when its last user lets go of it.
+ * is already open returns the same channel. A shared channel closes when its
+ * last user lets go of it.
  */
 function createChannelRegistry(store: DemoStore): ChannelRegistry {
   let openChannels: Record<string, { channel: DemoChannel; users: number }> = {};
 
-  const create = (name: string): DemoChannel => {
-    let handlers: ChangeHandler[] = [];
-    let stop: (() => void) | null = null;
-
-    const deliver = (change: DemoChange): void => {
-      const payload: ChangePayload = {
-        eventType: change.eventType,
-        schema: 'public',
-        table: change.table,
-        new: change.new ?? {},
-        old: change.old ?? {},
-      };
-      handlers
-        .filter((handler) => matchesChange(handler.filter, change))
-        // Live updates arrive after the write returns, as they do from a server.
-        .forEach((handler) => setTimeout(() => handler.callback(payload), 0));
-    };
-
-    const channel: DemoChannel = {
-      on: (_type, filter, callback) => {
-        if (!stop) handlers = [...handlers, { filter, callback }];
-        return channel;
-      },
-      subscribe: () => {
-        stop = stop ?? store.subscribe(deliver);
-        return channel;
-      },
-      unsubscribe: async () => {
-        const entry = openChannels[name];
-        if (!entry || entry.channel !== channel) return 'ok';
-        if (entry.users > 1) {
-          openChannels = { ...openChannels, [name]: { channel, users: entry.users - 1 } };
-          return 'ok';
-        }
-        stop?.();
-        stop = null;
-        openChannels = Object.fromEntries(Object.entries(openChannels).filter(([key]) => key !== name));
-        return 'ok';
-      },
-    };
-    return channel;
+  const releaseFor = (name: string) => (channel: DemoChannel): boolean => {
+    const entry = openChannels[name];
+    if (!entry || entry.channel !== channel) return false;
+    if (entry.users > 1) {
+      openChannels = { ...openChannels, [name]: { channel, users: entry.users - 1 } };
+      return false;
+    }
+    openChannels = Object.fromEntries(Object.entries(openChannels).filter(([key]) => key !== name));
+    return true;
   };
 
   const open = (name: string): DemoChannel => {
     const existing = openChannels[name];
-    const channel = existing?.channel ?? create(name);
+    const channel = existing?.channel ?? createChannel(store, releaseFor(name));
     openChannels = { ...openChannels, [name]: { channel, users: (existing?.users ?? 0) + 1 } };
     return channel;
   };
