@@ -76,34 +76,6 @@ export default function LoginPage() {
               Transform your daily chaos into a thriving garden of productivity with AI-powered task management.
             </p>
           </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.4, duration: 0.8 }}
-            className="flex gap-4"
-          >
-            <div className="flex -space-x-3">
-              {[
-                'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=64&h=64&fit=crop&crop=faces',
-                'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=64&h=64&fit=crop&crop=faces',
-                'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=64&h=64&fit=crop&crop=faces',
-                'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=64&h=64&fit=crop&crop=faces'
-              ].map((src, i) => (
-                <div key={i} className="w-10 h-10 rounded-full border-2 border-white bg-gray-200 overflow-hidden">
-                  <img
-                    src={src}
-                    alt="User"
-                    className="w-full h-full object-cover"
-                  />
-                </div>
-              ))}
-            </div>
-            <div className="flex flex-col justify-center">
-              <span className="text-sm font-bold text-[#1A2F16]">2,000+ Users</span>
-              <span className="text-xs text-[#5A6B54]">growing every day</span>
-            </div>
-          </motion.div>
         </div>
       </div>
 
